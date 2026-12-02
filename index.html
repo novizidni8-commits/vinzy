@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Game</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg,#090979,#020024,#00d4ff);
+  font-family: Arial, sans-serif;
+  color: white;
+}
+.container {
+  width: 90%;
+  max-width: 390px;
+  padding: 25px;
+  text-align: center;
+  border-radius: 25px;
+  background: rgba(255,255,255,.12);
+  box-shadow: 0 10px 35px #0006;
+}
+h1 {
+  color: #00f5ff;
+  font-size: 32px;
+}
+.subtitle {
+  color: #ddd;
+}
+.score {
+  display: flex;
+  justify-content: space-around;
+  margin: 25px 0;
+}
+.score div {
+  background: #ffffff20;
+  padding: 12px;
+  border-radius: 12px;
+  width: 45%;
+}
+.score strong {
+  display: block;
+  font-size: 25px;
+  margin-top: 5px;
+}
+#status {
+  font-size: 19px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+}
+.cell {
+  aspect-ratio: 1;
+  border: 2px solid #ffffff35;
+  border-radius: 15px;
+  background: #ffffff20;
+  color: white;
+  font-size: 45px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+.cell:hover {
+  background: #ffffff40;
+  transform: scale(1.04);
+}
+.cell.x {
+  color: #00e5ff;
+}
+.cell.o {
+  color: #ffcc00;
+}
+.cell.win {
+  background: #00b894;
+}
+button.restart {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 12px;
+  background: #00e5ff;
+  color: #06152a;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button.restart:hover {
+  background: white;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>❌ TIC TAC TOE ⭕</h1>
+  <p class="subtitle">Game X vs O</p>
+
+  <div class="score">
+    <div>Player X<strong id="scoreX">0</strong></div>
+    <div>Player O<strong id="scoreO">0</strong></div>
+  </div>
+
+  <div id="status">Giliran Player X</div>
+
+  <div class="board" id="board">
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+  </div>
+
+  <button class="restart" onclick="resetGame()">🔄 Main Lagi</button>
+  <button class="restart" onclick="resetAll()" style="background:#ffcc00">Reset Skor</button>
+</div>
+
+<script>
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+
+let currentPlayer = "X";
+let gameActive = true;
+let board = ["","","","","","","","",""];
+let scoreX = 0;
+let scoreO = 0;
+
+const winPatterns = [
+  [0,1,2], [3,4,5], [6,7,8],
+  [0,3,6], [1,4,7], [2,5,8],
+  [0,4,8], [2,4,6]
+];
+
+cells.forEach((cell,index) => {
+  cell.addEventListener("click", () => {
+    if (!gameActive || board[index] !== "") return;
+
+    board[index] = currentPlayer;
+    cell.textContent = currentPlayer;
+    cell.classList.add(currentPlayer.toLowerCase());
+
+    checkWinner();
+  });
+});
+
+function checkWinner() {
+  let winner = null;
+
+  for (const pattern of winPatterns) {
+    const [a,b,c] = pattern;
+
+    if (board[a] &&
+        board[a] === board[b] &&
+        board[a] === board[c]) {
+      winner = currentPlayer;
+      pattern.forEach(i => cells[i].classList.add("win"));
+      break;
+    }
+  }
+
+  if (winner) {
+    statusText.textContent = "🎉 Player " + winner + " Menang!";
+    if (winner === "X") {
+      scoreX++;
+      document.getElementById("scoreX").textContent = scoreX;
+    } else {
+      scoreO++;
+      document.getElementById("scoreO").textContent = scoreO;
+    }
+    gameActive = false;
+  } else if (!board.includes("")) {
+    statusText.textContent = "🤝 Hasil Seri!";
+    gameActive = false;
+  } else {
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    statusText.textContent = "Giliran Player " + currentPlayer;
+  }
+}
+
+function resetGame() {
+  board = ["","","","","","","","",""];
+  currentPlayer = "X";
+  gameActive = true;
+  cells.forEach(cell => {
+    cell.textContent = "";
+    cell.className = "cell";
+  });
+  statusText.textContent = "Giliran Player X";
+}
+
+function resetAll() {
+  scoreX = 0;
+  scoreO = 0;
+  document.getElementById("scoreX").textContent = 0;
+  document.getElementById("scoreO").textContent = 0;
+  resetGame();
+}
+</script>
+
+</body>
+</html>
